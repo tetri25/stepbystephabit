@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Habit Tracker C++ — Langkah demi Langkah</title>
+<style>
+:root{--bg:#f7f9fb;--card:#fff;--tx:#12283a;--mu:#5b6b7a;--ac:#0e8a8a;--ac2:#ff6b5b;--bd:#dce4ea;--code:#0f2233;--codetx:#e6f1f7;--ok:#1b9a5a;--bad:#d64545;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1a26;--card:#15283a;--tx:#e8f0f6;--mu:#9bb0c0;--ac:#3ec7c7;--ac2:#ff8b7d;--bd:#26405a;--code:#07121c;--codetx:#e6f1f7}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+header h1{font-size:1.35rem;margin:8px 0 2px}
+header p{margin:0;color:var(--mu);font-size:.92rem}
+.bar{height:8px;background:var(--bd);border-radius:99px;margin:14px 0 8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ac);transition:width .3s}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.dots button{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:99px;padding:4px 11px;font-size:.8rem;cursor:pointer}
+.dots button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.dots button.done:not(.on){border-color:var(--ok);color:var(--ok)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px}
+.tag{display:inline-block;font-size:.75rem;background:var(--ac);color:#fff;border-radius:6px;padding:2px 8px}
+h2{margin:8px 0 10px;font-size:1.2rem}
+.ana{background:color-mix(in srgb,var(--ac2) 14%,transparent);border-left:4px solid var(--ac2);padding:10px 12px;border-radius:8px;margin:12px 0}
+.ana b{color:var(--ac2)}
+pre{background:var(--code);color:var(--codetx);padding:12px;border-radius:10px;overflow-x:auto;font-size:.84rem;line-height:1.5;margin:8px 0}
+.codehead{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;color:var(--mu);margin-top:12px}
+.copy{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:3px 10px;cursor:pointer;font-size:.78rem}
+ul.pts{padding-left:20px;margin:8px 0}
+.quiz{margin-top:16px;border-top:1px dashed var(--bd);padding-top:12px}
+.quiz p{margin:0 0 8px;font-weight:600}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:9px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);cursor:pointer;font-size:.92rem}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent)}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,transparent)}
+.fb{font-size:.9rem;margin-top:6px;min-height:1.3em}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+.nav button{flex:1;padding:11px;border-radius:10px;border:0;font-size:.95rem;cursor:pointer;background:var(--ac);color:#fff}
+.nav button.sec{background:var(--card);color:var(--tx);border:1px solid var(--bd)}
+.nav button:disabled{opacity:.4;cursor:default}
+.sim{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px;margin-top:10px;overflow-x:auto}
+.sim table{border-collapse:collapse;font-size:.85rem;width:100%}
+.sim td,.sim th{border:1px solid var(--bd);padding:5px 8px;text-align:center}
+.sim td.c{cursor:pointer;user-select:none}
+.err li{margin:4px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>🌱 Habit Tracker C++</h1>
+<p>Level Minimum · 6 langkah kecil · jalankan dan tes di setiap langkah</p>
+</header>
+<div class="bar"><i id="pb"></i></div>
+<div class="dots" id="dots"></div>
+<div class="card" id="card"></div>
+<div class="nav">
+<button class="sec" id="prev">← Sebelumnya</button>
+<button id="next">Lanjut →</button>
+</div>
+</div>
+<script>
+var FULL = `#include <iostream>
+#include <string>
+using namespace std;
+
+struct Habit {
+    string nama;
+    int jumlahSelesai;
+};
+
+int main() {
+    Habit daftar[3];
+
+    // Langkah 3: isi nama habit
+    for (int i = 0; i < 3; i++) {
+        cout << "Habit ke-" << (i + 1) << ": ";
+        cin >> daftar[i].nama;
+        daftar[i].jumlahSelesai = 0;
+    }
+
+    // Langkah 4: tanya setiap hari
+    for (int hari = 1; hari <= 7; hari++) {
+        cout << "--- Hari ke-" << hari << " ---" << endl;
+        for (int i = 0; i < 3; i++) {
+            char jawab;
+            cout << daftar[i].nama << " terlaksana? (y/n): ";
+            cin >> jawab;
+            if (jawab == 'y') {
+                daftar[i].jumlahSelesai++;
+            }
+        }
+    }
+
+    // Langkah 5: rekap
+    cout << "=== Rekap 7 Hari ===" << endl;
+    for (int i = 0; i < 3; i++) {
+        cout << daftar[i].nama << ": "
+             << daftar[i].jumlahSelesai << " dari 7 hari" << endl;
+    }
+    return 0;
+}`;
+
+var S = [
+{t:"Langkah 0 · Lihat hasil akhirnya", h:"Apa yang akan kita buat?",
+ ana:"Bayangkan <b>buku catatan kebiasaan</b>: kamu tulis 3 kebiasaan, lalu tiap malam selama seminggu kamu beri centang ✔ atau silang ✘. Di akhir minggu, kamu hitung ada berapa centang.",
+ pts:["Program meminta <b>3 nama habit</b>.","Selama <b>7 hari</b>, program bertanya: sudah terlaksana? (y/n).","Di akhir, tampil <b>rekap</b>: berapa hari tiap habit terlaksana."],
+ sim:true,
+ q:{q:"Berapa kali total pertanyaan “terlaksana?” muncul selama 7 hari dengan 3 habit?",o:["10","21","7"],a:1,f:"7 hari × 3 habit = 21 pertanyaan. Ingat angka ini, nanti jadi alasan kita memakai loop bersarang."}},
+
+{t:"Langkah 1 · struct", h:"Membuat “cetakan” data habit",
+ ana:"<b>struct</b> itu seperti <b>formulir kosong</b>. Formulir punya kolom “Nama” dan “Jumlah selesai”. Belum ada isinya, hanya cetakan. Nanti kita isi satu formulir untuk tiap habit.",
+ code:`struct Habit {
+    string nama;          // kolom 1: nama habit
+    int jumlahSelesai;    // kolom 2: berapa hari terlaksana
+};`,
+ pts:["<code>string</code> = tempat teks. <code>int</code> = tempat angka bulat.","Jangan lupa <b>titik koma <code>;</code></b> setelah kurung kurawal penutup struct."],
+ q:{q:"Struct Habit di atas ibarat apa?",o:["Formulir kosong dengan 2 kolom","Satu orang yang sudah mengisi formulir","Kalkulator"],a:0,f:"Struct hanyalah cetakan. Isinya baru ada setelah kita membuat variabel dari struct itu."}},
+
+{t:"Langkah 2 · array", h:"Menyiapkan 3 formulir sekaligus",
+ ana:"<b>Array</b> itu seperti <b>rak laci</b> dengan 3 laci bernomor <b>0, 1, 2</b>. Tiap laci berisi satu formulir Habit. Penomoran laci selalu mulai dari <b>0</b>, bukan 1.",
+ code:`int main() {
+    Habit daftar[3];   // rak dengan 3 laci
+
+    daftar[0].nama = "Olahraga";  // isi laci nomor 0
+    cout << daftar[0].nama;       // tampil: Olahraga
+    return 0;
+}`,
+ pts:["<code>daftar[0]</code> = laci pertama, <code>daftar[2]</code> = laci terakhir.","Tanda titik <code>.</code> artinya “ambil kolom ini dari formulir itu”."],
+ q:{q:"Laci terakhir pada Habit daftar[3] adalah…",o:["daftar[3]","daftar[2]","daftar[1]"],a:1,f:"Karena mulai dari 0, tiga laci bernomor 0, 1, 2. daftar[3] tidak ada dan akan menyebabkan error."}},
+
+{t:"Langkah 3 · for + cin", h:"Mengisi 3 habit dengan perulangan",
+ ana:"Daripada menulis perintah “tanya habit” 3 kali, kita pakai <b>for</b>. Ibarat <b>guru absen</b>: mulai dari nomor 0, panggil, lanjut nomor berikutnya, berhenti setelah nomor 2.",
+ code:`for (int i = 0; i < 3; i++) {
+    cout << "Habit ke-" << (i + 1) << ": ";
+    cin >> daftar[i].nama;
+    daftar[i].jumlahSelesai = 0;   // mulai dari nol
+}`,
+ pts:["<code>i</code> = nomor laci yang sedang diisi (0, 1, 2).","<code>(i + 1)</code> agar tampilan untuk manusia mulai dari 1.","<code>jumlahSelesai = 0</code> wajib! Tanpa nilai awal, isinya angka acak.","Tulis nama habit <b>satu kata</b> (contoh: Olahraga atau Minum_air)."],
+ q:{q:"Kenapa jumlahSelesai diberi nilai 0 di awal?",o:["Supaya hitungan dimulai dari nol, bukan angka acak","Supaya program lebih cepat","Supaya nama habit tidak berubah"],a:0,f:"Variabel yang tidak diberi nilai awal berisi “sampah” dari memori. Seperti papan skor yang harus di-reset sebelum pertandingan."}},
+
+{t:"Langkah 4 · loop bersarang", h:"Bertanya selama 7 hari",
+ ana:"Ini <b>jam dinding</b>: jarum jam (lambat) berputar satu langkah, jarum menit (cepat) berputar penuh dulu. Di sini <b>hari</b> = jarum jam (luar), <b>habit</b> = jarum menit (dalam). Tiap hari, ketiga habit ditanyai semua.",
+ code:`for (int hari = 1; hari <= 7; hari++) {
+    cout << "--- Hari ke-" << hari << " ---" << endl;
+
+    for (int i = 0; i < 3; i++) {
+        char jawab;
+        cout << daftar[i].nama << " terlaksana? (y/n): ";
+        cin >> jawab;
+        if (jawab == 'y') {
+            daftar[i].jumlahSelesai++;   // tambah 1
+        }
+    }
+}`,
+ pts:["Loop luar (<code>hari</code>) berjalan 7 kali.","Loop dalam (<code>i</code>) berjalan 3 kali <b>di setiap hari</b>, jadi total 21 pertanyaan.","<code>jumlahSelesai++</code> artinya tambah 1, seperti menambah satu centang di buku."],
+ q:{q:"Jika kita jawab y, y, n pada hari ke-1, nilai jumlahSelesai habit ke-3 setelah hari ke-1 adalah…",o:["1","0","3"],a:1,f:"Habit ke-3 dijawab n, jadi tidak bertambah dan tetap 0. Hanya jawaban y yang menambah 1."}},
+
+{t:"Langkah 5 · rekap", h:"Menampilkan hasil akhir",
+ ana:"Seperti <b>membaca rapor</b>: setelah semua hari lewat, kita buka laci satu per satu dan baca angka di tiap formulir.",
+ code:`cout << "=== Rekap 7 Hari ===" << endl;
+for (int i = 0; i < 3; i++) {
+    cout << daftar[i].nama << ": "
+         << daftar[i].jumlahSelesai << " dari 7 hari" << endl;
+}`,
+ pts:["Letakkan kode ini <b>setelah</b> loop 7 hari selesai, bukan di dalamnya."],
+ q:{q:"Kalau rekap ditulis DI DALAM loop 7 hari, apa yang terjadi?",o:["Rekap tampil 7 kali","Program error","Tidak ada bedanya"],a:0,f:"Rekap ikut berulang tiap hari. Letakkan setelah kurung kurawal penutup loop hari."}},
+
+{t:"Langkah 6 · Gabungkan", h:"Program lengkap + cek kesalahan",
+ ana:"Seperti <b>merakit lego</b>: tiap potongan sudah kamu uji, sekarang tinggal disusun berurutan: struct → array → isi habit → loop 7 hari → rekap.",
+ full:true,
+ err:["<b>Lupa <code>;</code></b> setelah struct atau di akhir baris perintah.","<b>Memakai <code>&lt;=</code> pada array</b>: <code>i &lt;= 3</code> melewati laci terakhir. Pakai <code>i &lt; 3</code>.","<b>Nama habit berspasi</b> (“Minum air”) membuat input kacau. Pakai satu kata atau garis bawah.","<b>Lupa <code>jumlahSelesai = 0</code></b>, hasil rekap berupa angka aneh.","<b>Mengetik Y besar</b>: di versi minimum hanya <code>y</code> kecil yang dihitung."],
+ q:{q:"Urutan yang benar dalam program?",o:["Rekap → input → loop hari","Struct → array → input habit → loop 7 hari → rekap","Loop hari → struct → rekap"],a:1,f:"Data harus dibuat dulu, diisi, dipakai, baru dirangkum. Selamat, versi minimum selesai! 🎉"}}
+];
+
+var cur=0, done={}, card=document.getElementById('card');
+function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
+function codeBlock(txt){
+  var w=el('div'),hd=el('div','codehead','<span>C++</span>'),b=el('button','copy','Salin');
+  b.onclick=function(){try{navigator.clipboard.writeText(txt).then(function(){b.textContent='Tersalin ✓'})}catch(e){b.textContent='Salin manual'}};
+  hd.appendChild(b);var p=el('pre');p.textContent=txt;w.appendChild(hd);w.appendChild(p);return w}
+function sim(){
+  var w=el('div','sim','<b>Coba: klik kotak untuk centang ✔</b><br>'),n=[0,0,0],names=['Olahraga','Baca','Tidur_cepat'];
+  var t=el('table'),h='<tr><th>Habit</th>';for(var d=1;d<=7;d++)h+='<th>H'+d+'</th>';h+='<th>Total</th></tr>';
+  t.innerHTML=h;
+  names.forEach(function(nm,i){var r=el('tr'),tot=el('td','','0');r.appendChild(el('td','',nm));
+    for(var d=0;d<7;d++){(function(){var c=el('td','c','·'),on=false;c.onclick=function(){on=!on;c.textContent=on?'✔':'·';n[i]+=on?1:-1;tot.textContent=n[i]};r.appendChild(c)})()}
+    r.appendChild(tot);t.appendChild(r)});
+  w.appendChild(t);return w}
+function render(){
+  var s=S[cur];card.innerHTML='';
+  card.appendChild(el('span','tag',s.t));card.appendChild(el('h2','',s.h));
+  card.appendChild(el('div','ana','💡 <b>Analogi:</b> '+s.ana));
+  if(s.sim)card.appendChild(sim());
+  if(s.code)card.appendChild(codeBlock(s.code));
+  if(s.full)card.appendChild(codeBlock(FULL));
+  if(s.pts){var u=el('ul','pts');s.pts.forEach(function(p){u.appendChild(el('li','',p))});card.appendChild(u)}
+  if(s.err){card.appendChild(el('p','','<b>Kesalahan yang sering muncul:</b>'));var u2=el('ul','pts err');s.err.forEach(function(p){u2.appendChild(el('li','',p))});card.appendChild(u2)}
+  var q=el('div','quiz'),fb=el('div','fb');q.appendChild(el('p','','✏️ Cek paham: '+s.q.q));
+  s.q.o.forEach(function(o,i){var b=el('button','opt');b.textContent=o;
+    b.onclick=function(){if(i===s.q.a){b.className='opt ok';fb.innerHTML='✅ Benar! '+s.q.f;done[cur]=1;paint()}else{b.className='opt bad';fb.innerHTML='❌ Belum tepat, coba lagi.'}};q.appendChild(b)});
+  q.appendChild(fb);card.appendChild(q);paint();window.scrollTo({top:0})
+}
+function paint(){
+  var d=document.getElementById('dots');d.innerHTML='';
+  S.forEach(function(_,i){var b=el('button',(i===cur?'on ':'')+(done[i]?'done':''),(done[i]?'✓ ':'')+i);b.onclick=function(){cur=i;render()};d.appendChild(b)});
+  document.getElementById('pb').style.width=(Object.keys(done).length/S.length*100)+'%';
+  document.getElementById('prev').disabled=cur===0;
+  document.getElementById('next').disabled=cur===S.length-1;
+}
+document.getElementById('prev').onclick=function(){if(cur>0){cur--;render()}};
+document.getElementById('next').onclick=function(){if(cur<S.length-1){cur++;render()}};
+render();
+</script>
+</body>
+</html>
