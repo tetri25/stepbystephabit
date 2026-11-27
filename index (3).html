@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Habit Tracker C++ — Langkah demi Langkah</title>
+<style>
+:root{--bg:#f7f9fb;--card:#fff;--tx:#12283a;--mu:#5b6b7a;--ac:#0e8a8a;--ac2:#ff6b5b;--bd:#dce4ea;--code:#0f2233;--codetx:#e6f1f7;--ok:#1b9a5a;--bad:#d64545;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1a26;--card:#15283a;--tx:#e8f0f6;--mu:#9bb0c0;--ac:#3ec7c7;--ac2:#ff8b7d;--bd:#26405a;--code:#07121c}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+.wrap{max-width:820px;margin:0 auto;padding:16px}
+header h1{font-size:1.35rem;margin:8px 0 2px}
+header p{margin:0;color:var(--mu);font-size:.92rem}
+.bar{height:8px;background:var(--bd);border-radius:99px;margin:14px 0 8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ac);transition:width .3s}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.dots button{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:99px;padding:4px 11px;font-size:.8rem;cursor:pointer}
+.dots button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.dots button.done:not(.on){border-color:var(--ok);color:var(--ok)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px}
+.tag{display:inline-block;font-size:.75rem;background:var(--ac);color:#fff;border-radius:6px;padding:2px 8px}
+h2{margin:8px 0 10px;font-size:1.2rem}
+.ana{background:color-mix(in srgb,var(--ac2) 14%,transparent);border-left:4px solid var(--ac2);padding:10px 12px;border-radius:8px;margin:12px 0}
+.ana b{color:var(--ac2)}
+pre{background:var(--code);color:var(--codetx);padding:12px;border-radius:10px;overflow-x:auto;font-size:.84rem;line-height:1.5;margin:8px 0;white-space:pre-wrap}
+.guide{user-select:none;-webkit-user-select:none}
+.codehead{font-size:.8rem;color:var(--mu);margin-top:12px}
+ul.pts{padding-left:20px;margin:8px 0}
+.quiz{margin-top:16px;border-top:1px dashed var(--bd);padding-top:12px}
+.quiz p{margin:0 0 8px;font-weight:600}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:9px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);cursor:pointer;font-size:.92rem}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent)}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,transparent)}
+.fb{font-size:.9rem;margin-top:6px;min-height:1.3em}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+.btn,.nav button{padding:11px 16px;border-radius:10px;border:0;font-size:.95rem;cursor:pointer;background:var(--ac);color:#fff}
+.nav button{flex:1}
+.nav button.sec{background:var(--card);color:var(--tx);border:1px solid var(--bd)}
+.nav button:disabled,.btn:disabled{opacity:.4;cursor:default}
+.sim{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px;margin-top:10px;overflow-x:auto}
+.sim table{border-collapse:collapse;font-size:.85rem;width:100%}
+.sim td,.sim th{border:1px solid var(--bd);padding:5px 8px;text-align:center}
+.sim td.c{cursor:pointer;user-select:none}
+.lab{border:1px solid var(--bd);border-radius:12px;padding:12px;margin-top:16px;background:var(--bg)}
+.lab h3{margin:0 0 6px;font-size:1rem}
+textarea.code{width:100%;min-height:230px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--code);color:var(--codetx);border:0;border-radius:10px;padding:10px;tab-size:4;resize:vertical}
+textarea.inp{width:100%;min-height:56px;font:13px ui-monospace,Menlo,Consolas,monospace;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px}
+input,select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:1rem;margin:4px 0 12px}
+.row{display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap}
+.out{background:var(--code);color:var(--codetx);border-radius:10px;padding:10px;min-height:60px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word}
+.out .e{color:#ff8b7d}
+.hint{margin-top:8px;padding:10px;border-radius:8px;border-left:4px solid var(--ac);background:color-mix(in srgb,var(--ac) 12%,transparent);font-size:.88rem}
+.hint li{margin:4px 0}
+.stats{display:flex;gap:14px;font-size:.85rem;color:var(--mu);flex-wrap:wrap}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.88);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:99}
+.ov[hidden]{display:none}
+.err li{margin:4px 0}
+.out input.tin{background:transparent;border:0;border-bottom:1px solid var(--ac);color:var(--codetx);font:inherit;width:60%;padding:0;margin:0;outline:0;display:inline;border-radius:0}.mu{color:var(--mu)}
+.edbox{display:flex;border-radius:10px;overflow:hidden;background:var(--code);height:var(--h,260px)}
+.gut{margin:0;padding:10px 6px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;color:#6f8799;text-align:right;overflow:hidden;user-select:none;min-width:2.8em;background:rgba(255,255,255,.05)}
+.gut b{display:block;font-weight:400;padding:0 3px}.gut b.bl{background:var(--bad);color:#fff;border-radius:3px}
+.edbox textarea.code{flex:1;height:100%;min-height:0;border-radius:0;white-space:pre;overflow:auto;resize:none}
+.btn.sec{background:var(--card);color:var(--tx);border:1px solid var(--bd)}
+.hint.okh{border-left-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.stl div{padding:2px 0}.ref{margin:10px 0}.ref summary{cursor:pointer;color:var(--ac)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="ov" id="ov" hidden><h2>⚠️ Kamu keluar dari layar penuh</h2><p>Keluar tercatat. Klik tombol untuk kembali mengerjakan.</p><button class="btn" id="back">Kembali ke layar penuh</button></div>
+<script>
+/* ===== PENGATURAN ===== */
+// Tempel URL Web App Google Apps Script di sini (lihat panduan). Kosong = data tidak dikirim.
+var SHEET_URL = "https://script.google.com/macros/s/AKfycbwptdcot0BUN6Di7_hMZTkNgpU3glIh9NpVQWtdpuyZmc2fY2m_VNYq9KTr27wUQzO1/exec";
+var KELAS = ["XI-F6A","XI-F6B","XI-F7,9","XI-F8A","XI-F8B,10"];
+var HDR = "#include <iostream>\n#include <string>\nusing namespace std;\n\n";
+
+var S = [
+{t:"Langkah 0 · Lihat hasil akhirnya", h:"Apa yang akan kita buat?",
+ ana:"Bayangkan <b>buku catatan kebiasaan</b>: kamu tulis 3 kebiasaan, lalu tiap malam selama seminggu kamu beri centang ✔ atau silang ✘. Di akhir minggu, kamu hitung ada berapa centang.",
+ pts:["Program meminta <b>3 nama habit</b>.","Selama <b>7 hari</b>, program bertanya: sudah terlaksana? (y/n).","Di akhir, tampil <b>rekap</b>: berapa hari tiap habit terlaksana."],
+ sim:true,
+ q:{q:"Berapa kali total pertanyaan “terlaksana?” muncul selama 7 hari dengan 3 habit?",o:["10","21","7"],a:1,f:"7 hari × 3 habit = 21 pertanyaan. Ini alasan kita memakai loop bersarang."}},
+
+{t:"Langkah 1 · struct", h:"Membuat “cetakan” data habit",
+ ana:"<b>struct</b> itu seperti <b>formulir kosong</b> dengan kolom “Nama” dan “Jumlah selesai”. Belum ada isinya, hanya cetakan.",
+ code:"struct Habit {\n    string nama;\n    int jumlahSelesai;\n};",
+ pts:["<code>string</code> = teks. <code>int</code> = angka bulat.","Jangan lupa <b>titik koma</b> setelah kurung kurawal penutup struct."],
+ task:"Tulis struct Habit, buat satu variabel Habit di main(), isi nama = \"Olahraga\" dan jumlahSelesai = 0, lalu tampilkan keduanya dengan cout.",
+ start:HDR+"// 1. tulis struct Habit di sini\n\nint main() {\n    // 2. buat variabel, isi, lalu cout\n\n    return 0;\n}\n",
+ q:{q:"Struct Habit ibarat apa?",o:["Formulir kosong dengan 2 kolom","Orang yang sudah mengisi formulir","Kalkulator"],a:0,f:"Struct hanyalah cetakan. Isinya baru ada setelah kita membuat variabel dari struct itu."}},
+
+{t:"Langkah 2 · array", h:"Menyiapkan 3 formulir sekaligus",
+ ana:"<b>Array</b> itu seperti <b>rak laci</b> dengan 3 laci bernomor <b>0, 1, 2</b>. Penomoran selalu mulai dari <b>0</b>.",
+ code:"Habit daftar[3];\ndaftar[0].nama = \"Olahraga\";\ncout << daftar[0].nama;",
+ pts:["<code>daftar[0]</code> = laci pertama, <code>daftar[2]</code> = terakhir.","Tanda titik <code>.</code> artinya “ambil kolom ini dari formulir itu”."],
+ task:"Buat array daftar[3]. Isi nama laci 0, 1, 2 dengan Olahraga, Baca, Tidur. Tampilkan nama laci terakhir.",
+ start:HDR+"struct Habit {\n    string nama;\n    int jumlahSelesai;\n};\n\nint main() {\n    // tulis kode array di sini\n\n    return 0;\n}\n",
+ q:{q:"Laci terakhir pada Habit daftar[3] adalah…",o:["daftar[3]","daftar[2]","daftar[1]"],a:1,f:"Mulai dari 0, jadi laci bernomor 0, 1, 2."}},
+
+{t:"Langkah 3 · for + cin", h:"Mengisi 3 habit dengan perulangan",
+ ana:"Daripada menulis perintah “tanya habit” 3 kali, kita pakai <b>for</b>. Ibarat <b>guru absen</b>: mulai nomor 0, lanjut, berhenti setelah nomor 2.",
+ code:"for (int i = 0; i < 3; i++) {\n    cout << \"Habit ke-\" << (i + 1) << \": \";\n    cin >> daftar[i].nama;\n    daftar[i].jumlahSelesai = 0;\n}",
+ pts:["<code>i</code> = nomor laci yang sedang diisi.","<code>jumlahSelesai = 0</code> wajib, tanpa nilai awal isinya angka acak.","Tulis nama habit <b>satu kata</b>."],
+ task:"Pakai for untuk meminta 3 nama habit (cin), set jumlahSelesai = 0, lalu tampilkan lagi ketiga nama. Ketik input langsung di Output. Contoh: Olahraga, Baca, Tidur.",
+ start:HDR+"struct Habit {\n    string nama;\n    int jumlahSelesai;\n};\n\nint main() {\n    Habit daftar[3];\n    // for untuk isi nama\n\n    // for untuk tampilkan nama\n\n    return 0;\n}\n",
+ q:{q:"Kenapa jumlahSelesai diberi nilai 0 di awal?",o:["Supaya hitungan mulai dari nol, bukan angka acak","Supaya program lebih cepat","Supaya nama tidak berubah"],a:0,f:"Variabel tanpa nilai awal berisi “sampah” memori, seperti papan skor yang harus di-reset."}},
+
+{t:"Langkah 4 · loop bersarang", h:"Bertanya selama 7 hari",
+ ana:"Ini <b>jam dinding</b>: <b>hari</b> = jarum jam (luar, lambat), <b>habit</b> = jarum menit (dalam, cepat). Tiap hari, ketiga habit ditanyai semua.",
+ code:"for (int hari = 1; hari <= 7; hari++) {\n    cout << \"--- Hari ke-\" << hari << \" ---\" << endl;\n    for (int i = 0; i < 3; i++) {\n        char jawab;\n        cout << daftar[i].nama << \" terlaksana? (y/n): \";\n        cin >> jawab;\n        if (jawab == 'y') {\n            daftar[i].jumlahSelesai++;\n        }\n    }\n}",
+ pts:["Loop luar berjalan 7 kali, loop dalam 3 kali di setiap hari: total 21 pertanyaan.","<code>jumlahSelesai++</code> artinya tambah 1."],
+ task:"Buat loop bersarang: 2 hari saja dulu (supaya input pendek), 3 habit per hari. Hitung jawaban y. Ketik jawaban y/n langsung di Output.",
+ start:HDR+"struct Habit {\n    string nama;\n    int jumlahSelesai;\n};\n\nint main() {\n    Habit daftar[3] = {{\"Olahraga\",0},{\"Baca\",0},{\"Tidur\",0}};\n    // loop bersarang di sini\n\n    return 0;\n}\n",
+ q:{q:"Jawab y, y, n pada hari ke-1. jumlahSelesai habit ke-3 setelah hari ke-1 adalah…",o:["1","0","3"],a:1,f:"Habit ke-3 dijawab n, jadi tetap 0."}},
+
+{t:"Langkah 5 · rekap", h:"Menampilkan hasil akhir",
+ ana:"Seperti <b>membaca rapor</b>: setelah semua hari lewat, buka laci satu per satu dan baca angkanya.",
+ code:"cout << \"=== Rekap 7 Hari ===\" << endl;\nfor (int i = 0; i < 3; i++) {\n    cout << daftar[i].nama << \": \"\n         << daftar[i].jumlahSelesai << \" dari 7 hari\" << endl;\n}",
+ pts:["Letakkan rekap <b>setelah</b> loop hari selesai, bukan di dalamnya."],
+ task:"Buat data awal Olahraga=5, Baca=3, Tidur=7, lalu tampilkan rekap dengan for. Setelah itu klik “Masuk ke Proyek”.",
+ start:HDR+"struct Habit {\n    string nama;\n    int jumlahSelesai;\n};\n\nint main() {\n    Habit daftar[3] = {{\"Olahraga\",5},{\"Baca\",3},{\"Tidur\",7}};\n    // tulis rekap di sini\n\n    return 0;\n}\n",
+ q:{q:"Kalau rekap ditulis DI DALAM loop 7 hari, apa yang terjadi?",o:["Rekap tampil 7 kali","Program error","Tidak ada bedanya"],a:0,f:"Rekap ikut berulang tiap hari."}}
+];
+
+/* ===== STATE ===== */
+var app=document.getElementById('app'),ov=document.getElementById('ov');
+var user={},cur=0,done={},P=null; // P = state proyek
+function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+
+/* ===== INTERPRETER C++ MINI ===== */
+function CE(ln,msg,fix){return{ln:ln,msg:msg,fix:fix||''}}
+function unesc(s){return s.replace(/\\(.)/g,function(a,c){return c=='n'?'\n':c=='t'?'\t':c})}
+function lex(src){
+  var T=[],i=0,ln=1,m,re=/\s+|\/\/[^\n]*|\/\*[\s\S]*?\*\/|#[^\n]*|([A-Za-z_]\w*)|(\d+\.?\d*)|("(?:\\.|[^"\\\n])*")|('(?:\\.|[^'\\\n])*')|(<<|>>|<=|>=|==|!=|&&|\|\||\+\+|--|\+=|-=|\*=|\/=|%=|[-+*\/%<>=!.,;(){}\[\]])/y;
+  while(i<src.length){re.lastIndex=i;m=re.exec(src);
+    if(!m){var c=src[i];
+      if(c=='"'||c=="'")throw CE(ln,'tanda kutip belum ditutup','Tutup teks dengan " (atau karakter dengan \').');
+      throw CE(ln,"karakter tidak dikenal '"+c+"'",c==':'?'Tulis cout/cin/endl saja tanpa "std::" (sudah ada using namespace std).':'Hapus atau ganti karakter itu.')}
+    var s=m[0],k=m[1]!==undefined?'id':m[2]!==undefined?'n':m[3]!==undefined?'s':m[4]!==undefined?'c':m[5]!==undefined?'o':null;
+    if(k)T.push({k:k,v:k=='n'?parseFloat(s):(k=='s'||k=='c')?unesc(s.slice(1,-1)):s,ln:ln});
+    ln+=(s.match(/\n/g)||[]).length;i=re.lastIndex}
+  T.push({k:'eof',v:'',ln:ln});return T}
+
+var BASE={int:1,long:1,double:1,float:1,char:1,string:1,bool:1};
+function parse(T){
+  var p=0,structs={},PR=[['||'],['&&'],['==','!='],['<','>','<=','>='],['+','-'],['*','/','%']];
+  function pk(o){return T[p+(o||0)]}
+  function nx(){return T[p++]}
+  function isO(v){var t=pk();return t.k=='o'&&t.v==v}
+  function eo(v){if(!isO(v)){var t=pk();throw CE(t.ln,"kurang '"+v+"'",'Cek pasangan kurung/tanda yang dibuka sebelumnya di sekitar baris '+t.ln+'.')}return nx()}
+  function semi(){if(!isO(';')){var l=T[p-1].ln;throw CE(l,"kurang titik koma ';'",'Tambahkan ; di akhir baris '+l+'.')}p++}
+  function isT(t){return t.k=='id'&&(BASE[t.v]||structs[t.v])}
+  function expr(){var l=bin(0),t=pk();
+    if(t.k=='o'&&/^(=|\+=|-=|\*=|\/=|%=)$/.test(t.v)){nx();return{k:'asg',op:t.v,l:l,r:expr(),ln:t.ln}}return l}
+  function bin(lv){if(lv>=PR.length)return un();var l=bin(lv+1);
+    while(pk().k=='o'&&PR[lv].indexOf(pk().v)>=0){var o=nx();l={k:'bin',op:o.v,l:l,r:bin(lv+1),ln:o.ln}}return l}
+  function un(){var t=pk();
+    if(t.k=='o'&&(t.v=='!'||t.v=='-'||t.v=='+')){nx();return{k:'un',op:t.v,e:un()}}
+    if(t.k=='o'&&(t.v=='++'||t.v=='--')){nx();return{k:'inc',op:t.v,e:un(),post:0,ln:t.ln}}
+    return post()}
+  function post(){var e=prim();
+    for(;;){var t=pk();
+      if(isO('[')){nx();var i=expr();eo(']');e={k:'idx',a:e,i:i,ln:t.ln}}
+      else if(isO('.')){nx();var f=nx();if(f.k!='id')throw CE(f.ln,'nama kolom diharapkan setelah titik','Tulis nama kolom, misal daftar[i].nama');
+        if(isO('(')){nx();eo(')');e={k:'call',o:e,m:f.v,ln:t.ln}}else e={k:'mem',o:e,f:f.v,ln:t.ln}}
+      else if(isO('++')||isO('--')){nx();e={k:'inc',op:t.v,e:e,post:1,ln:t.ln}}
+      else return e}}
+  function prim(){var t=nx();
+    if(t.k=='n'||t.k=='s'||t.k=='c')return{k:'n',v:t.v};
+    if(t.k=='id')return t.v=='true'?{k:'n',v:true}:t.v=='false'?{k:'n',v:false}:{k:'id',v:t.v,ln:t.ln};
+    if(t.k=='o'&&t.v=='('){var e=expr();eo(')');return e}
+    throw CE(t.ln,"ekspresi tidak lengkap dekat '"+(t.v||'akhir kode')+"'",'Ada nilai/variabel yang kurang, atau tanda yang berlebihan (misal ; atau , salah tempat). Periksa baris '+t.ln+' dan baris sebelumnya.')}
+  function declrs(type){var list=[];
+    do{var n=nx();if(n.k!='id')throw CE(n.ln,'nama variabel diharapkan','Setelah tipe data, tulis nama variabel.');
+      var dim=null,init=null;
+      if(isO('[')){nx();dim=expr();eo(']')}
+      if(isO('=')){nx();init=isO('{')?lst():expr()}
+      list.push({t:type,name:n.v,dim:dim,init:init,ln:n.ln})}while(isO(',')&&nx());
+    return{k:'decls',list:list}}
+  function lst(){eo('{');var it=[];while(!isO('}')){it.push(isO('{')?lst():expr());if(isO(','))nx();else break}eo('}');return{k:'list',items:it}}
+  function block(){var o=eo('{'),b=[],ol=T[p-1].ln;
+    while(!isO('}')){if(pk().k=='eof')throw CE(ol,"kurung '{' di baris "+ol+" tidak ditutup",'Tambahkan } penutup. Hitung jumlah { dan } harus sama.');b.push(stmt())}
+    nx();return{k:'block',b:b}}
+  function stmt(){var t=pk();
+    if(isO('{'))return block();
+    if(t.k=='id'){
+      if(t.v=='for'){nx();eo('(');var init=null;
+        if(!isO(';')){if(isT(pk())&&pk(1).k=='id'){init=declrs(nx().v)}else init={k:'expr',e:expr()}}
+        eo(';');var c=isO(';')?null:expr();eo(';');var s=isO(')')?null:expr();eo(')');
+        return{k:'for',init:init,cond:c,step:s,body:stmt(),ln:t.ln}}
+      if(t.v=='while'){nx();eo('(');var c=expr();eo(')');return{k:'while',cond:c,body:stmt(),ln:t.ln}}
+      if(t.v=='if'){nx();eo('(');var c=expr();eo(')');var a=stmt(),b=null;if(pk().k=='id'&&pk().v=='else'){nx();b=stmt()}return{k:'if',cond:c,a:a,b:b}}
+      if(t.v=='return'){nx();if(!isO(';'))expr();semi();return{k:'ret'}}
+      if(t.v=='break'){nx();semi();return{k:'brk'}}
+      if(t.v=='continue'){nx();semi();return{k:'cont'}}
+      if(t.v=='cout'){nx();var it=[];if(!isO('<<'))throw CE(t.ln,"cout harus diikuti '<<'",'Contoh: cout << "halo";');
+        while(isO('<<')){nx();it.push(expr())}semi();return{k:'cout',items:it,ln:t.ln}}
+      if(t.v=='cin'){nx();var it=[];if(!isO('>>'))throw CE(t.ln,"cin harus diikuti '>>'",'Contoh: cin >> nama;');
+        while(isO('>>')){nx();it.push(post())}semi();return{k:'cin',items:it,ln:t.ln}}
+      if(isT(t)&&pk(1).k=='id'){nx();var d=declrs(t.v);semi();return d}}
+    var e=expr();semi();return{k:'expr',e:e}}
+  var main=null;
+  while(pk().k!='eof'){var t=pk();
+    if(t.k=='id'&&t.v=='using'){while(!isO(';')&&pk().k!='eof')nx();nx()}
+    else if(t.k=='id'&&t.v=='struct'){nx();var nm=nx(),f=[];eo('{');
+      while(!isO('}')){if(pk().k=='eof')throw CE(t.ln,"struct di baris "+t.ln+" tidak ditutup",'Tambahkan } dan ; di akhir struct.');
+        var ty=nx();if(!isT(ty))throw CE(ty.ln,"tipe data '"+ty.v+"' tidak dikenal",'Pakai int, string, char, double, dst. Cek ejaan.');
+        declrs(ty.v).list.forEach(function(d){f.push({t:d.t,name:d.name,dim:d.dim?d.dim.v:null})});semi()}
+      nx();if(!isO(';'))throw CE(T[p-1].ln,"kurang ';' setelah } penutup struct",'Struct harus diakhiri }; (dengan titik koma).');nx();structs[nm.v]={fields:f}}
+    else if(t.k=='id'&&t.v=='int'&&pk(1).v=='main'){nx();nx();eo('(');eo(')');main=block()}
+    else throw CE(t.ln,"'"+t.v+"' tidak diharapkan di sini",'Di luar main() hanya boleh ada struct. Cek kurung { } yang tidak berpasangan.')}
+  if(!main)throw CE(1,'fungsi int main() tidak ditemukan','Tulis: int main() { ... return 0; }');
+  return{main:main,structs:structs}}
+
+function startProg(code,io,out){
+  var ast=parse(lex(code)),steps=0,S=ast.structs,olen=0;
+  function wr(s){olen+=s.length;if(olen>20000)throw CE(0,'output terlalu banyak','Kemungkinan perulangan tak berujung. Cek kondisi loop.');out(s)}
+  function tick(ln){if(++steps>400000)throw CE(ln,'program berjalan terlalu lama (perulangan tak berujung?)','Cek kondisi for/while: apakah variabel penghitung berubah sehingga kondisi akhirnya salah?')}
+  function gb(t){return t=='string'?'':t=='char'?'?':t=='bool'?false:Math.floor(Math.random()*30000)+1000}
+  function mk(t,dim){
+    if(dim!=null){var a=[];for(var i=0;i<dim;i++)a.push(mk(t,null));return{t:t,arr:1,v:a}}
+    if(S[t]){var f={};S[t].fields.forEach(function(d){f[d.name]=mk(d.t,d.dim)});return{t:t,v:f}}
+    return{t:t,v:gb(t)}}
+  function co(c,v,ln){var t=c.t;
+    if(t=='int'||t=='long')return typeof v=='string'?v.charCodeAt(0):Math.trunc(+v);
+    if(t=='char')return typeof v=='number'?String.fromCharCode(v):v;
+    if(t=='string')return String(v);if(t=='bool')return !!v;return +v}
+  function zero(c){if(c.arr)c.v.forEach(zero);else if(typeof c.v=='object')for(var k in c.v)zero(c.v[k]);else c.v=c.t=='string'?'':c.t=='char'?'\0':c.t=='bool'?false:0}
+  function put(c,n,env){
+    if(n.k=='list'){var cs=c.arr?c.v:Object.keys(c.v).map(function(k){return c.v[k]});
+      cs.forEach(function(x,i){if(i<n.items.length)put(x,n.items[i],env);else zero(x)})}
+    else c.v=co(c,ev(n,env))}
+  function find(env,n,ln){if(!(n in env))throw CE(ln,"'"+n+"' belum dibuat",'Cek salah ketik (huruf besar/kecil beda) atau deklarasikan dulu, misal: int '+n+';');return env[n]}
+  function lv(n,env){
+    if(n.k=='id')return find(env,n.v,n.ln);
+    if(n.k=='idx'){var a=lv(n.a,env),i=ev(n.i,env);
+      if(!a.arr)throw CE(n.ln,'[ ] dipakai pada sesuatu yang bukan array','Tanda [ ] hanya untuk array.');
+      if(!Number.isInteger(i)||i<0||i>=a.v.length)throw CE(n.ln,'indeks array di luar batas (indeks '+i+', array hanya punya 0 sampai '+(a.v.length-1)+')','Array berukuran N berindeks 0 sampai N-1. Cek kondisi for: pakai i < N, bukan i <= N.');
+      return a.v[i]}
+    if(n.k=='mem'){var o=lv(n.o,env);
+      if(o.arr||typeof o.v!='object'||!(n.f in o.v))throw CE(n.ln,"tidak ada kolom '"+n.f+"'",'Pakai nama kolom persis seperti di struct (huruf besar/kecil berpengaruh).');
+      return o.v[n.f]}
+    throw CE(n.ln||0,'bagian kiri tanda = harus berupa variabel','Tulis nama variabel di sebelah kiri =.')}
+  function val(c,ln,nm){if(c.arr||typeof c.v=='object')throw CE(ln,"'"+nm+"' berisi banyak data, tidak bisa dipakai langsung",'Ambil satu elemen/kolom, misal daftar[0] atau daftar[0].nama.');return c.v}
+  function ev(n,env){switch(n.k){
+    case 'n':return n.v;
+    case 'id':case 'idx':case 'mem':return val(lv(n,env),n.ln,n.v||'data');
+    case 'un':var v=ev(n.e,env);return n.op=='!'?!v:n.op=='-'?-v:+v;
+    case 'bin':{var l=ev(n.l,env);
+      if(n.op=='&&')return l&&ev(n.r,env);if(n.op=='||')return l||ev(n.r,env);
+      var r=ev(n.r,env);
+      switch(n.op){case '+':return l+r;case '-':return l-r;case '*':return l*r;
+        case '/':if(r===0)throw CE(n.ln,'pembagian dengan nol','Pastikan pembagi tidak 0.');return Number.isInteger(l)&&Number.isInteger(r)?Math.trunc(l/r):l/r;
+        case '%':return l%r;case '<':return l<r;case '>':return l>r;case '<=':return l<=r;case '>=':return l>=r;case '==':return l==r;case '!=':return l!=r}}
+    case 'asg':{var c=lv(n.l,env),r=ev(n.r,env);
+      if(c.arr||typeof c.v=='object')throw CE(n.ln,'tidak bisa mengisi struct/array sekaligus','Isi satu kolom/elemen, misal daftar[0].nama = "A";');
+      if(n.op!='=')r=ev({k:'bin',op:n.op[0],l:{k:'n',v:c.v},r:{k:'n',v:r},ln:n.ln},env);
+      return c.v=co(c,r)}
+    case 'inc':{var c=lv(n.e,env),o=c.v;c.v=o+(n.op=='++'?1:-1);return n.post?o:c.v}
+    case 'call':{var o=ev(n.o,env);if(n.m=='length'||n.m=='size')return o.length;throw CE(n.ln,"fungsi '"+n.m+"' belum didukung",'Di latihan ini cukup length() atau size().')}}}
+  function fmt(v){return typeof v=='boolean'?(v?'1':'0'):typeof v=='number'&&!Number.isInteger(v)?String(+v.toPrecision(6)):String(v)}
+  function* tok(ch){for(;;){io.pos+=/^\s*/.exec(io.buf.slice(io.pos))[0].length;if(io.pos<io.buf.length)break;yield 'need'}
+    if(ch)return io.buf[io.pos++];var s=/^\S+/.exec(io.buf.slice(io.pos))[0];io.pos+=s.length;return s}
+  function* ex(n,env){switch(n.k){
+    case 'block':{var e=Object.create(env);for(var i=0;i<n.b.length;i++){var r=yield* ex(n.b[i],e);if(r)return r}return}
+    case 'decls':n.list.forEach(function(d){var dm=d.dim?ev(d.dim,env):null;
+      if(dm!=null&&(!Number.isInteger(dm)||dm<0))throw CE(d.ln,'ukuran array harus bilangan bulat positif','Contoh: Habit daftar[3];');
+      var c=mk(d.t,dm);env[d.name]=c;if(d.init)put(c,d.init,env)});return;
+    case 'expr':ev(n.e,env);return;
+    case 'for':{var e=Object.create(env);if(n.init)yield* ex(n.init,e);
+      for(;;){tick(n.ln);if(n.cond&&!ev(n.cond,e))break;var r=yield* ex(n.body,e);if(r=='b')break;if(r=='r')return r;if(n.step)ev(n.step,e)}return}
+    case 'while':for(;;){tick(n.ln);if(!ev(n.cond,env))break;var r=yield* ex(n.body,env);if(r=='b')break;if(r=='r')return r}return;
+    case 'if':if(ev(n.cond,env))return yield* ex(n.a,env);if(n.b)return yield* ex(n.b,env);return;
+    case 'ret':return 'r';case 'brk':return 'b';case 'cont':return 'c';
+    case 'cout':n.items.forEach(function(it){wr(it.k=='id'&&it.v=='endl'?'\n':fmt(ev(it,env)))});return;
+    case 'cin':for(var i=0;i<n.items.length;i++){var c=lv(n.items[i],env);
+        if(c.arr||typeof c.v=='object')throw CE(n.ln,'cin tidak bisa membaca struct/array sekaligus','Baca satu kolom, misal cin >> daftar[i].nama;');
+        var s=yield* tok(c.t=='char');
+        if(c.t=='int'||c.t=='long'){if(!/^[-+]?\d+/.test(s))throw CE(n.ln,"input '"+s+"' bukan angka bulat",'Variabel bertipe int hanya bisa diisi angka bulat.');c.v=parseInt(s)}
+        else if(c.t=='double'||c.t=='float')c.v=parseFloat(s);else c.v=s}return}}
+  var root=Object.create(null);
+  return (function*(){yield* ex(ast.main,root)})()}
+
+/* ===== LAYAR 1: REGISTRASI ===== */
+function showReg(){
+  app.innerHTML='';var c=el('div','card');
+  c.appendChild(el('h2','','🌱 Habit Tracker C++'));
+  c.appendChild(el('p','','Isi data dirimu sebelum mulai.'));
+  c.appendChild(el('label','','Nama lengkap'));var n=el('input');n.placeholder='Ketik nama kamu';c.appendChild(n);
+  c.appendChild(el('label','','Kelas'));var k=el('select');k.innerHTML='<option value="">— pilih kelas —</option>'+KELAS.map(function(x){return'<option>'+x+'</option>'}).join('');c.appendChild(k);
+  var b=el('button','btn','Lanjut →'),m=el('p','fb');b.onclick=function(){
+    if(!n.value.trim()||!k.value){m.textContent='Nama dan kelas wajib diisi.';return}
+    user={nama:n.value.trim(),kelas:k.value};showSteps()};
+  c.appendChild(b);c.appendChild(m);app.appendChild(c)}
+
+/* ===== LAYAR 2: LANGKAH ===== */
+function sim(){
+  var w=el('div','sim','<b>Coba: klik kotak untuk centang ✔</b><br>'),n=[0,0,0],names=['Olahraga','Baca','Tidur_cepat'];
+  var t=el('table'),h='<tr><th>Habit</th>';for(var d=1;d<=7;d++)h+='<th>H'+d+'</th>';h+='<th>Total</th></tr>';t.innerHTML=h;
+  names.forEach(function(nm,i){var r=el('tr'),tot=el('td','','0');r.appendChild(el('td','',nm));
+    for(var d=0;d<7;d++){(function(){var c=el('td','c','·'),on=false;c.onclick=function(){on=!on;c.textContent=on?'✔':'·';n[i]+=on?1:-1;tot.textContent=n[i]};r.appendChild(c)})()}
+    r.appendChild(tot);t.appendChild(r)});w.appendChild(t);return w}
+function showSteps(){
+  app.innerHTML='<header><h1>🌱 Habit Tracker C++</h1><p id="who"></p></header><div class="bar"><i id="pb"></i></div><div class="dots" id="dots"></div><div class="card" id="card"></div><div class="nav"><button class="sec" id="prev">← Sebelumnya</button><button id="next">Lanjut →</button></div>';
+  document.getElementById('who').textContent=user.nama+' · '+user.kelas;
+  document.getElementById('prev').onclick=function(){if(cur>0){cur--;render()}};
+  document.getElementById('next').onclick=function(){if(cur<S.length-1){cur++;render()}else startProject()};
+  render()}
+function render(){
+  var s=S[cur],card=document.getElementById('card');card.innerHTML='';
+  card.appendChild(el('span','tag',s.t));card.appendChild(el('h2','',s.h));
+  card.appendChild(el('div','ana','💡 <b>Analogi:</b> '+s.ana));
+  if(s.sim)card.appendChild(sim());
+  if(s.code){card.appendChild(el('div','codehead','Contoh (ketik sendiri, tidak bisa disalin)'));var p=el('pre','guide');p.textContent=s.code;p.oncopy=function(e){e.preventDefault()};p.oncontextmenu=function(e){e.preventDefault()};card.appendChild(p)}
+  if(s.pts){var u=el('ul','pts');s.pts.forEach(function(x){u.appendChild(el('li','',x))});card.appendChild(u)}
+  if(s.task){var lab=el('div','lab','<h3>✍️ Latihan: tulis kodenya sendiri</h3><p>'+s.task+'</p>');lab.appendChild(editor(s.start));card.appendChild(lab)}
+  var q=el('div','quiz'),fb=el('div','fb');q.appendChild(el('p','','✏️ Cek paham: '+s.q.q));
+  s.q.o.forEach(function(o,i){var b=el('button','opt');b.textContent=o;
+    b.onclick=function(){if(i===s.q.a){b.className='opt ok';fb.innerHTML='✅ Benar! '+s.q.f;done[cur]=1;paint()}else{b.className='opt bad';fb.innerHTML='❌ Belum tepat, coba lagi.'}};q.appendChild(b)});
+  q.appendChild(fb);card.appendChild(q);paint();window.scrollTo({top:0})}
+function paint(){
+  var d=document.getElementById('dots');d.innerHTML='';
+  S.forEach(function(_,i){var b=el('button',(i===cur?'on ':'')+(done[i]?'done':''),(done[i]?'✓ ':'')+i);b.onclick=function(){cur=i;render()};d.appendChild(b)});
+  document.getElementById('pb').style.width=(Object.keys(done).length/S.length*100)+'%';
+  document.getElementById('prev').disabled=cur===0;
+  document.getElementById('next').textContent=cur===S.length-1?'Masuk ke Proyek 🚀':'Lanjut →'}
+
+/* ===== EDITOR ===== */
+function editor(start,o){o=o||{};
+  var w=el('div'),box=el('div','edbox'),gut=el('pre','gut'),ta=el('textarea','code'),
+    out=el('div','out','Klik ▶ Run. Jika program meminta input, ketik langsung di sini lalu Enter.'),hint=el('div','hint'),gen=0;
+  hint.style.display='none';ta.value=start;ta.spellcheck=false;ta.setAttribute('wrap','off');if(o.rows)box.style.setProperty('--h',o.rows);
+  function nums(bad){var n=ta.value.split('\n').length,h='';for(var i=1;i<=n;i++)h+='<b'+(i===bad?' class="bl"':'')+'>'+i+'</b>';gut.innerHTML=h;gut.scrollTop=ta.scrollTop}
+  ['paste','drop'].forEach(function(ev){ta.addEventListener(ev,function(e){e.preventDefault()})});
+  ta.addEventListener('input',function(){nums(0)});ta.addEventListener('scroll',function(){gut.scrollTop=ta.scrollTop});
+  ta.addEventListener('keydown',function(e){if(e.key==='Tab'){e.preventDefault();var s=ta.selectionStart;ta.value=ta.value.slice(0,s)+'    '+ta.value.slice(ta.selectionEnd);ta.selectionStart=ta.selectionEnd=s+4;nums(0)}});
+  box.appendChild(gut);box.appendChild(ta);nums(0);
+  function note(h,cls){hint.className='hint '+(cls||'');hint.innerHTML=h;hint.style.display=h?'block':'none'}
+  function put(s,c){var n=document.createElement(c?'span':'span');if(c)n.className=c;n.textContent=s;out.appendChild(n)}
+  function fail(e){if(!e||e.msg===undefined)e={ln:0,msg:String(e),fix:''};
+    put((e.ln?'Baris '+e.ln+': ':'')+e.msg+'\n','e');if(e.ln)nums(e.ln);note('<b>❌ Error di baris '+e.ln+'</b><br>💡 '+esc(e.fix||'Periksa baris itu dan baris sebelumnya.'))}
+  var b=el('button','btn','▶ Run'),row=el('div','row');row.appendChild(b);
+  b.onclick=function(){var g=++gen;out.textContent='';note('');nums(0);if(o.onRun)o.onRun();
+    var io={buf:'',pos:0},it;
+    try{it=startProg(ta.value,io,function(s){put(s)})}catch(e){fail(e);return}
+    function drive(){if(g!==gen)return;var r;
+      try{r=it.next()}catch(e){fail(e);return}
+      if(r.done){put('\n[program selesai]','mu');if(o.onDone)o.onDone(ta.value,w);return}
+      var t=el('input','tin');t.spellcheck=false;out.appendChild(t);t.focus();
+      t.onpaste=function(e){e.preventDefault()};
+      t.onkeydown=function(e){if(e.key==='Enter'){io.buf+=t.value+'\n';var s=document.createTextNode(t.value+'\n');out.replaceChild(s,t);drive()}}}
+    drive()};
+  w.appendChild(box);w.appendChild(row);w.appendChild(el('div','codehead','Output (ketik input langsung di sini)'));w.appendChild(out);w.appendChild(hint);
+  w.getCode=function(){return ta.value};w.setCode=function(c){ta.value=c;nums(0)};w.note=note;return w}
+function hidden(code,inp){var io={buf:inp,pos:0},o='';
+  try{var it=startProg(code,io,function(s){o+=s});if(!it.next().done)return{need:1,o:o}}catch(e){return{err:e,o:o}}
+  return{o:o,io:io}}
+function lastNum(o,nm){var i=o.lastIndexOf(nm);if(i<0)return null;var m=/^\D*(\d+)/.exec(o.slice(i+nm.length));return m?+m[1]:null}
+var NM='Olahraga Baca Tidur\n',N3=['Olahraga','Baca','Tidur'];
+var PST=[
+{n:'Tahap 1 · struct, array, dan isi 3 habit',task:'Buat struct Habit, array daftar[3], isi nama ketiganya dengan for + cin, lalu tampilkan ketiga nama dengan cout.',
+ mark:'// TAHAP 1: struct, array, isi 3 habit, tampilkan nama',inp:NM,
+ h:['Mulai dari struct Habit (nama dan jumlahSelesai), lalu Habit daftar[3]; di main() pakai for dengan i dari 0 sampai 2.','Dalam for: cin >> daftar[i].nama; dan daftar[i].jumlahSelesai = 0; Setelah itu for kedua untuk cout << daftar[i].nama.'],
+ chk:function(h){return N3.every(function(x){return h.o.indexOf(x)>=0})?null:'Ketiga nama habit belum tampil di output. Isi dengan cin, lalu tampilkan dengan cout. Saat Run, ketik: Olahraga Baca Tidur'}},
+{n:'Tahap 2 · loop 7 hari × 3 habit',task:'Tambahkan loop bersarang: hari 1 sampai 7, tiap hari tanya 3 habit "terlaksana? (y/n)", hitung jawaban y dengan jumlahSelesai++.',
+ mark:'// TAHAP 2: loop 7 hari, tanya y/n untuk tiap habit',inp:NM+'y '.repeat(21),
+ h:['Loop luar: for (int hari = 1; hari <= 7; hari++). Di dalamnya loop dalam: for (int i = 0; i < 3; i++).','Di loop dalam: char jawab; cout << nama << " terlaksana? (y/n): "; cin >> jawab; if (jawab == \'y\') { daftar[i].jumlahSelesai++; }'],
+ chk:function(h){if(h.io.buf.slice(h.io.pos).trim())return'Masih ada jawaban yang tersisa, artinya pertanyaan kurang dari 7 hari × 3 habit = 21 kali. Cek batas kedua for.';
+  return h.o.split('Olahraga').length-1>=7?null:'Setiap habit harus ditanya 7 kali (satu per hari). Cek batas loop hari dan loop habit.'}},
+{n:'Tahap 3 · rekap',task:'Setelah loop 7 hari selesai, tampilkan rekap: nama habit dan jumlah hari terlaksana (dengan for).',
+ mark:'// TAHAP 3: rekap hasil (setelah loop hari selesai)',inp:(function(){var s=NM;for(var d=1;d<=7;d++)s+=d%2?'y y n\n':'y n n\n';return s})(),
+ h:['Letakkan rekap setelah kurung kurawal penutup loop hari, bukan di dalamnya.','for (int i = 0; i < 3; i++) { cout << daftar[i].nama << ": " << daftar[i].jumlahSelesai << " dari 7 hari" << endl; }'],
+ chk:function(h){var e=[7,4,0],bad=[];N3.forEach(function(x,i){if(lastNum(h.o,x)!==e[i])bad.push(x)});
+  return bad.length?'Rekap belum tepat untuk: '+bad.join(', ')+'. Dengan input uji, hasil yang benar: Olahraga 7, Baca 4, Tidur 0. Pastikan rekap tampil sekali di akhir dan setiap nama diikuti angkanya.':null}}];
+
+/* ===== LAYAR 3: PROYEK ===== */
+function startProject(){
+  if(!confirm('PROYEK: tulis ulang Habit Tracker secara bertahap.\n\n• Kesalahan itu normal, pesan error akan membantumu.\n• Run berkali-kali itu bagus, artinya kamu rajin mencoba.\n• Layar penuh dipakai agar adil. Keluar layar penuh/pindah tab tercatat.\n\nMulai sekarang?'))return;
+  P={exits:0,tabs:0,runs:0,hints:0,stage:0,t0:Date.now(),sent:false,ed:null};
+  var r=document.documentElement.requestFullscreen?document.documentElement.requestFullscreen():Promise.reject();
+  r.catch(function(){alert('Browser tidak mengizinkan layar penuh. Coba browser lain.')});
+  showProject()}
+function showProject(){
+  app.innerHTML='';var c=el('div','card');
+  c.appendChild(el('span','tag','PROYEK'));c.appendChild(el('h2','','Habit Tracker, tahap demi tahap'));
+  var st=el('div','stats'),sl=el('div','stl'),tk=el('div','ana');c.appendChild(st);c.appendChild(sl);c.appendChild(tk);
+  var ref=el('details','ref','<summary>📖 Buka contoh materi (hanya baca)</summary>');
+  S.forEach(function(s){if(s.code){var p=el('pre','guide');p.textContent=s.t+'\n\n'+s.code;ref.appendChild(p)}});c.appendChild(ref);
+  P.ed=editor(HDR+PST[0].mark+'\nint main() {\n    \n    return 0;\n}\n',{rows:'340px',onRun:function(){P.runs++;upd()},onDone:check});c.appendChild(P.ed);
+  var hb=el('button','btn sec','💡 Butuh petunjuk?'),hm=el('div','hint');hm.style.display='none';
+  hb.onclick=function(){var s=PST[Math.min(P.stage,PST.length-1)];P.hl=(P.hl||0)+1;P.hints++;var l=Math.min(P.hl,2);
+    hm.style.display='block';hm.innerHTML='💡 <b>Petunjuk '+l+'/2:</b> '+esc(s.h[l-1])};
+  var fb=el('button','btn','✅ Selesai & Kirim');fb.onclick=function(){if(confirm('Kirim hasil dan akhiri ujian?'))finish()};
+  var br=el('div','row');br.appendChild(hb);br.appendChild(fb);c.appendChild(br);c.appendChild(hm);app.appendChild(c);
+  function upd(){st.innerHTML='<span>Keluar layar penuh: <b>'+P.exits+'</b></span><span>Pindah tab: <b>'+P.tabs+'</b></span><span>Run: <b>'+P.runs+'</b></span><span>Waktu: <b>'+Math.round((Date.now()-P.t0)/60000)+' mnt</b></span>'}
+  function lst(){sl.innerHTML=PST.map(function(s,i){return'<div>'+(i<P.stage?'✅':i===P.stage?'▶️':'🔒')+' '+s.n+'</div>'}).join('');
+    tk.innerHTML=P.stage<PST.length?'<b>Tugas '+PST[P.stage].n.split(' · ')[0]+':</b> '+PST[P.stage].task+'<br><small>Kode tahap sebelumnya tetap dipakai. Tulis lanjutannya di bawah komentar tahap ini.</small>':'🎉 <b>Semua tahap lulus!</b> Klik “Selesai & Kirim”.'}
+  function check(code,ed){
+    if(P.stage>=PST.length)return;var s=PST[P.stage],h=hidden(code,s.inp),m;
+    if(h.err)m='Masih ada error: baris '+h.err.ln+', '+h.err.msg;else if(h.need)m='Program meminta input lebih banyak dari yang diharapkan di tahap ini.';else m=s.chk(h);
+    if(m){ed.note('🔎 <b>Belum lulus '+s.n.split(' · ')[0]+'.</b> '+esc(m),'');return}
+    P.stage++;P.hl=0;hm.style.display='none';
+    if(P.stage<PST.length){var cd=ed.getCode(),k=cd.lastIndexOf('return 0;');
+      if(k>=0){var ls=cd.lastIndexOf('\n',k);ed.setCode(cd.slice(0,ls+1)+'\n    '+PST[P.stage].mark.replace('// ','// ')+'\n    \n'+cd.slice(ls+1))}}
+    ed.note('✅ <b>'+s.n.split(' · ')[0]+' lulus!</b> '+(P.stage<PST.length?'Tahap berikutnya sudah muncul di editor. Lanjutkan di bawah komentar baru.':'Proyek lengkap benar.'),'okh');lst()}
+  P.upd=upd;upd();lst();P.timer=setInterval(upd,30000)}
+document.addEventListener('fullscreenchange',function(){
+  if(!P||P.sent)return;
+  if(!document.fullscreenElement){P.exits++;ov.hidden=false;P.upd&&P.upd()}else ov.hidden=true});
+document.getElementById('back').onclick=function(){document.documentElement.requestFullscreen().catch(function(){})};
+document.addEventListener('visibilitychange',function(){if(P&&!P.sent&&document.hidden){P.tabs++;P.upd&&P.upd()}});
+function payload(){return{waktu:new Date().toLocaleString('id-ID'),nama:user.nama,kelas:user.kelas,keluarFullscreen:P.exits,pindahTab:P.tabs,jumlahRun:P.runs,durasiMenit:Math.round((Date.now()-P.t0)/60000),tahapLulus:P.stage,petunjuk:P.hints,kode:P.ed.getCode()}}
+function send(){if(!SHEET_URL||!P)return Promise.resolve();
+  return fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(payload())})}
+function finish(){
+  P.sent=true;clearInterval(P.timer);ov.hidden=true;if(document.fullscreenElement)document.exitFullscreen();
+  send().then(function(){app.innerHTML='<div class="card"><h2>🎉 Selesai, '+esc(user.nama)+'!</h2><p>Tahap lulus: '+P.stage+'/'+PST.length+' · Keluar layar penuh: '+P.exits+'x · Pindah tab: '+P.tabs+'x · Run: '+P.runs+'x · Petunjuk: '+P.hints+'x</p><p>'+(SHEET_URL?'Hasil sudah dikirim.':'⚠️ SHEET_URL belum diatur.')+'</p><button class="btn" onclick="location.reload()">Siswa berikutnya</button></div>'})}
+window.addEventListener('pagehide',function(){if(P&&!P.sent&&SHEET_URL&&navigator.sendBeacon){P.sent=true;navigator.sendBeacon(SHEET_URL,new Blob([JSON.stringify(payload())],{type:'text/plain'}))}});
+showReg();
+</script>
+</body>
+</html>
